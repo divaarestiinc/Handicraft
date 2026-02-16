@@ -1,0 +1,1210 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KriyaNusa - Pusat Kerajinan Lokal Terlengkap</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#FFD100', // MR.DIY Yellow
+                        secondary: '#111111', // Black
+                        accent: '#ED1C24', // Red for promos
+                        bg: '#F4F4F4', // Light Gray background
+                        surface: '#FFFFFF',
+                        border: '#E0E0E0',
+                        text: '#333333',
+                        textMuted: '#888888'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        [x-cloak] {
+            display: none !important;
+        }
+
+        /* Custom Scrollbar for horizontal scrolling */
+        .hide-scroll::-webkit-scrollbar {
+            display: none;
+        }
+
+        .hide-scroll {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-bg text-text font-sans antialiased" x-data="marketplace()">
+
+    <!-- APP SHELL -->
+    <div id="app" class="flex flex-col min-h-screen">
+
+        <!-- HELLO BAR -->
+        <div class="bg-secondary text-white text-xs py-2 px-4 text-center">
+            <span class="font-bold text-primary">GRATIS ONGKIR</span> untuk pembelian di atas Rp 500rb! Kode: <span
+                class="font-mono bg-white text-secondary px-1 rounded">KRIYA10</span>
+        </div>
+
+        <!-- NAVBAR -->
+        <nav class="bg-primary shadow-lg sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-20">
+                    <!-- Logo & Mobile Menu Button -->
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 flex items-center cursor-pointer" @click="currentView = 'home'">
+                            <span class="text-3xl font-black text-secondary tracking-tighter">KRIYA<span
+                                    class="text-white">NUSA</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Desktop Search -->
+                    <div class="hidden md:flex flex-1 items-center justify-center px-8">
+                        <div class="relative w-full max-w-xl">
+                            <input type="text" x-model="searchQuery" @keyup.enter="currentView = 'shop'"
+                                placeholder="Cari kerajinan unik..."
+                                class="w-full bg-white border-2 border-secondary rounded-full py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-secondary text-text placeholder-textMuted font-medium">
+                            <button @click="currentView = 'shop'"
+                                class="absolute right-0 top-0 mt-0.5 mr-0.5 p-2 bg-secondary text-primary rounded-full hover:bg-black transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right Menus -->
+                    <div class="flex items-center space-x-4">
+                        <!-- Cart -->
+                        <button @click="currentView = 'cart'"
+                            class="relative p-2 text-secondary hover:text-white transition">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                            </svg>
+                            <span
+                                class="absolute top-0 right-0 bg-accent text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-primary"
+                                x-show="cart.length > 0" x-text="cart.length"></span>
+                        </button>
+
+                        <!-- Wishlist -->
+                        <button class="relative p-2 text-secondary hover:text-white transition hidden sm:block">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z">
+                                </path>
+                            </svg>
+                        </button>
+
+                        <!-- Profile / Login -->
+                        <template x-if="currentUser">
+                            <div class="relative ml-3" x-data="{ open: false }">
+                                <button @click="open = !open" class="flex items-center space-x-2 focus:outline-none">
+                                    <img class="h-9 w-9 rounded-full border-2 border-secondary object-cover"
+                                        :src="currentUser.avatar" alt="">
+                                    <span class="hidden md:block font-bold text-secondary text-sm"
+                                        x-text="currentUser.name"></span>
+                                </button>
+                                <div x-show="open" @click.away="open = false"
+                                    class="origin-top-right absolute right-0 mt-2 w-48 rounded-md shadow-lg py-1 bg-white ring-1 ring-black ring-opacity-5 focus:outline-none z-50">
+                                    <a href="#" @click.prevent="currentView = 'profile'; open = false"
+                                        class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profil Saya</a>
+                                    <template x-if="currentUser.role === 'admin'"><a href="#"
+                                            @click.prevent="currentView = 'admin'; open = false"
+                                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Dashboard
+                                            Admin</a></template>
+                                    <template x-if="currentUser.role === 'seller'"><a href="#"
+                                            @click.prevent="currentView = 'seller'; open = false"
+                                            class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Toko
+                                            Saya</a></template>
+                                    <a href="#" @click.prevent="logout()"
+                                        class="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100">Keluar</a>
+                                </div>
+                            </div>
+                        </template>
+                        <template x-if="!currentUser">
+                            <button @click="currentView = 'login'"
+                                class="bg-secondary text-white px-5 py-2 rounded-full font-bold text-sm hover:bg-white hover:text-secondary transition shadow-md border-2 border-transparent hover:border-secondary">
+                                MASUK
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- TOAST NOTIFICATION -->
+        <div x-show="toast.show" x-transition.duration.300ms
+            class="fixed top-24 right-5 z-[60] bg-secondary text-white px-6 py-4 rounded shadow-2xl flex items-center space-x-3 border-l-4 border-primary">
+            <span x-text="toast.type === 'success' ? '✅' : '⚠️'"></span>
+            <span x-text="toast.message" class="font-medium"></span>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <main class="flex-grow">
+            <!-- VIEW_CONTENT_PLACEHOLDER -->
+
+            <!-- VIEW: HOME -->
+            <div x-show="currentView === 'home'" x-cloak>
+                <!-- Hero Carousel -->
+                <div class="relative bg-secondary overflow-hidden" x-data="{ active: 0, slides: [
+                   { img: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&q=80&w=1600', title: 'Big Sale Ramadhan', subtitle: 'Diskon hingga 70% untuk Kerajinan Kayu' },
+                   { img: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&q=80&w=1600', title: 'Anyaman Eksklusif', subtitle: 'Koleksi anyaman rotan terbaik dari Bali' }
+               ]}">
+                    <div class="relative h-64 md:h-96">
+                        <template x-for="(slide, i) in slides" :key="i">
+                            <div x-show="active === i" x-transition.opacity.duration.500ms class="absolute inset-0">
+                                <img :src="slide.img" class="w-full h-full object-cover opacity-60">
+                                <div
+                                    class="absolute inset-0 flex flex-col justify-center items-center text-center text-white px-4">
+                                    <h2 class="text-4xl md:text-6xl font-black mb-4 uppercase tracking-tighter"
+                                        x-text="slide.title"></h2>
+                                    <p class="text-lg md:text-2xl mb-8 font-light" x-text="slide.subtitle"></p>
+                                    <button @click="currentView = 'shop'"
+                                        class="bg-primary text-secondary px-8 py-3 rounded-full font-bold hover:bg-white transition transform hover:scale-105 shadow-xl">BELANJA
+                                        SEKARANG</button>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <button @click="active = active === 0 ? slides.length - 1 : active - 1"
+                        class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/20 p-2 rounded-full text-white hover:bg-white/40">❮</button>
+                    <button @click="active = active === slides.length - 1 ? 0 : active + 1"
+                        class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/20 p-2 rounded-full text-white hover:bg-white/40">❯</button>
+                </div>
+
+                <!-- Categories (Horizontal Scroll) -->
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <h3 class="text-xl font-bold mb-4 flex items-center"><span
+                            class="w-1 h-6 bg-primary mr-2"></span>KATEGORI POPULER</h3>
+                    <div class="flex space-x-4 overflow-x-auto pb-4 hide-scroll">
+                        <template x-for="cat in categories" :key="cat">
+                            <button @click="activeCategory = cat; currentView = 'shop'"
+                                class="flex-shrink-0 px-6 py-3 bg-white border border-border rounded-lg hover:border-primary hover:text-primary transition font-medium text-sm whitespace-nowrap shadow-sm">
+                                <span x-text="cat"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Flash Sale / Promo -->
+                <div class="bg-primary py-8 mb-8">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-2xl font-black text-secondary uppercase">🔥 Flash Sale</h3>
+                            <a href="#" @click.prevent="currentView = 'shop'"
+                                class="text-secondary font-bold hover:underline">Lihat Semua</a>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            <template x-for="product in products.slice(0, 6)" :key="product.id">
+                                <div class="bg-white rounded-lg p-3 shadow-md border-2 border-transparent hover:border-secondary transition cursor-pointer"
+                                    @click="activeProduct = product; currentView = 'product'">
+                                    <div class="relative aspect-square mb-2 overflow-hidden rounded">
+                                        <img :src="product.image" class="w-full h-full object-cover">
+                                        <div
+                                            class="absolute top-1 right-1 bg-accent text-white text-[10px] font-bold px-1 py-0.5 rounded">
+                                            -20%</div>
+                                    </div>
+                                    <div class="text-xs text-textMuted mb-1" x-text="product.category"></div>
+                                    <h4 class="font-bold text-sm text-text truncate mb-2" x-text="product.name"></h4>
+                                    <div class="flex justify-between items-end">
+                                        <div>
+                                            <div class="text-xs text-textMuted line-through"
+                                                x-text="formatRupiah(product.price * 1.2)"></div>
+                                            <div class="text-sm font-bold text-accent"
+                                                x-text="formatRupiah(product.price)"></div>
+                                        </div>
+                                        <button @click.stop="addToCart(product)"
+                                            class="bg-secondary text-white p-1.5 rounded-full hover:bg-primary hover:text-secondary"><svg
+                                                class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M12 4v16m8-8H4"></path>
+                                            </svg></button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Products -->
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+                    <h3 class="text-xl font-bold mb-6 flex items-center"><span
+                            class="w-1 h-6 bg-primary mr-2"></span>REKOMENDASI UNTUKMU</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        <template x-for="product in products" :key="product.id">
+                            <div class="bg-white rounded-lg p-3 shadow-sm border border-border hover:shadow-md transition cursor-pointer group"
+                                @click="activeProduct = product; currentView = 'product'">
+                                <div class="relative aspect-square mb-3 overflow-hidden rounded">
+                                    <img :src="product.image"
+                                        class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                </div>
+                                <h4 class="font-medium text-sm text-text line-clamp-2 h-10 mb-1" x-text="product.name">
+                                </h4>
+                                <div class="flex items-center space-x-1 mb-2">
+                                    <span class="text-yellow-400 text-xs">★</span>
+                                    <span class="text-xs text-textMuted" x-text="product.rating"></span>
+                                    <span class="text-xs text-textMuted px-1">|</span>
+                                    <span class="text-xs text-textMuted" x-text="product.sold + ' Terjual'"></span>
+                                </div>
+                                <div class="font-bold text-lg text-secondary" x-text="formatRupiah(product.price)">
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="mt-8 text-center">
+                        <button @click="currentView = 'shop'"
+                            class="px-8 py-2 border-2 border-secondary text-secondary font-bold rounded-full hover:bg-secondary hover:text-white transition">Muat
+                            Lebih Banyak</button>
+                    </div>
+                </div>
+            </div>
+
+            <div x-show="currentView === 'shop'" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-cloak>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Sidebar Filters -->
+                    <div class="w-full md:w-64 flex-shrink-0 space-y-6">
+                        <div>
+                            <h4 class="font-bold mb-3 text-secondary">Kategori</h4>
+                            <div class="space-y-2">
+                                <template x-for="cat in categories" :key="cat">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="category" :value="cat" x-model="activeCategory"
+                                            class="text-primary focus:ring-primary rounded">
+                                        <span class="text-sm" x-text="cat"
+                                            :class="activeCategory === cat ? 'font-bold text-secondary' : 'text-textMuted'"></span>
+                                    </label>
+                                </template>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-3 text-secondary">Harga Maksimal</h4>
+                            <input type="range" min="0" max="5000000" step="50000" x-model="activeFilterPrice"
+                                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                            <div class="text-sm text-secondary font-bold mt-2" x-text="formatRupiah(activeFilterPrice)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Product Grid -->
+                    <div class="flex-1">
+                        <!-- Toolbar -->
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-secondary">Hasil Pencarian</h2>
+                            <select
+                                class="border border-border rounded px-3 py-1 text-sm bg-white focus:outline-none focus:border-primary">
+                                <option>Terbaru</option>
+                                <option>Termurah</option>
+                                <option>Terlaris</option>
+                            </select>
+                        </div>
+
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <template
+                                x-for="product in products.filter(p => (activeCategory === 'Semua' || p.category === activeCategory) && p.price <= activeFilterPrice && p.name.toLowerCase().includes(searchQuery.toLowerCase()))"
+                                :key="product.id">
+                                <div class="bg-white rounded-lg p-3 shadow-sm border border-border hover:shadow-md transition cursor-pointer group"
+                                    @click="activeProduct = product; currentView = 'product'">
+                                    <div class="relative aspect-square mb-3 overflow-hidden rounded">
+                                        <img :src="product.image"
+                                            class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                    </div>
+                                    <div class="text-xs text-textMuted mb-1" x-text="product.category"></div>
+                                    <h4 class="font-medium text-sm text-text line-clamp-2 h-10 mb-1"
+                                        x-text="product.name"></h4>
+                                    <div class="font-bold text-lg text-secondary" x-text="formatRupiah(product.price)">
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Empty State -->
+                        <div x-show="!products.some(p => (activeCategory === 'Semua' || p.category === activeCategory) && p.price <= activeFilterPrice && p.name.toLowerCase().includes(searchQuery.toLowerCase()))"
+                            class="text-center py-12">
+                            <div class="text-4xl mb-4">😕</div>
+                            <h3 class="text-lg font-bold text-secondary">Produk tidak ditemukan</h3>
+                            <p class="text-textMuted">Coba kurangi filter atau cari kata kunci lain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: PRODUCT -->
+            <template x-if="currentView === 'product' && activeProduct">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <button @click="currentView = 'shop'"
+                        class="mb-4 flex items-center text-textMuted hover:text-secondary">
+                        <span class="mr-2">←</span> Kembali ke Toko
+                    </button>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-border p-6 md:p-8">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
+                            <!-- Image Gallery -->
+                            <div class="space-y-4">
+                                <div class="aspect-square rounded-lg overflow-hidden border border-border bg-gray-50">
+                                    <img :src="activeProduct.image" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+
+                            <!-- Product Info -->
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <div>
+                                        <h1 class="text-2xl md:text-3xl font-bold text-secondary mb-2"
+                                            x-text="activeProduct.name"></h1>
+                                        <div class="flex items-center space-x-4 text-sm mb-4">
+                                            <div class="flex items-center text-yellow-400">
+                                                <span>★</span><span class="text-secondary ml-1 font-bold"
+                                                    x-text="activeProduct.rating"></span>
+                                            </div>
+                                            <span class="text-gray-300">|</span>
+                                            <span class="text-textMuted"
+                                                x-text="activeProduct.sold + ' Terjual'"></span>
+                                            <span class="text-gray-300">|</span>
+                                            <span class="text-textMuted" x-text="'Stok: ' + activeProduct.stock"></span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="text-3xl font-black text-secondary mb-6"
+                                    x-text="formatRupiah(activeProduct.price)"></div>
+
+                                <div class="border-t border-b border-border py-6 mb-6">
+                                    <h3 class="font-bold text-secondary mb-2">Deskripsi Produk</h3>
+                                    <p class="text-text leading-relaxed whitespace-pre-line"
+                                        x-text="activeProduct.description"></p>
+                                </div>
+
+                                <div class="flex items-center space-x-4 mb-8">
+                                    <div class="flex items-center border border-border rounded-lg">
+                                        <button class="px-4 py-2 hover:bg-gray-50">-</button>
+                                        <input type="text" value="1"
+                                            class="w-12 text-center border-l border-r border-border py-2 focus:outline-none"
+                                            readonly>
+                                        <button class="px-4 py-2 hover:bg-gray-50">+</button>
+                                    </div>
+                                    <span class="text-sm text-textMuted">Tersisa <span
+                                            x-text="activeProduct.stock"></span>
+                                        buah</span>
+                                </div>
+
+                                <div class="flex space-x-4">
+                                    <button
+                                        class="flex-1 w-full bg-white border-2 border-primary text-secondary font-bold py-3 rounded-lg hover:bg-yellow-50 transition"
+                                        @click="addToCart(activeProduct)">
+                                        + Keranjang
+                                    </button>
+                                    <button
+                                        class="flex-1 w-full bg-primary text-secondary font-bold py-3 rounded-lg hover:bg-yellow-400 shadow-lg transition transform hover:scale-105"
+                                        @click="addToCart(activeProduct); currentView = 'cart'">
+                                        Beli Sekarang
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Section Mockup -->
+                    <div class="mt-8 bg-white rounded-xl shadow-sm border border-border p-6">
+                        <h3 class="font-bold text-lg mb-4">Ulasan Pembeli</h3>
+                        <div class="space-y-4">
+                            <div class="border-b border-gray-100 pb-4">
+                                <div class="flex items-center space-x-2 mb-2">
+                                    <div class="w-8 h-8 rounded-full bg-gray-200"></div>
+                                    <span class="font-bold text-sm">Bulan Sutena</span>
+                                    <span class="text-yellow-400 text-xs">★★★★★</span>
+                                </div>
+                                <p class="text-sm text-text">Barang sangat bagus, sesuai ekspektasi! Pengiriman cepat
+                                    banget.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- VIEW: CART -->
+            <div x-show="currentView === 'cart'" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-cloak>
+                <h1 class="text-2xl font-bold mb-6 text-secondary">Keranjang Belanja</h1>
+
+                <div x-show="cart.length === 0" class="text-center py-12 bg-white rounded-lg border border-border">
+                    <div class="text-6xl mb-4">🛒</div>
+                    <p class="text-textMuted mb-6">Keranjang Anda masih kosong.</p>
+                    <button @click="currentView = 'shop'"
+                        class="bg-primary text-secondary px-8 py-2 rounded-full font-bold hover:bg-yellow-400">Mulai
+                        Belanja</button>
+                </div>
+
+                <div x-show="cart.length > 0" class="flex flex-col md:flex-row gap-8">
+                    <!-- Cart Items -->
+                    <div class="flex-1 space-y-4">
+                        <template x-for="item in getCartDetails()" :key="item.id">
+                            <div class="flex items-center bg-white p-4 rounded-lg shadow-sm border border-border">
+                                <img :src="item.image"
+                                    class="w-20 h-20 object-cover rounded-md border border-gray-100 mr-4">
+                                <div class="flex-1">
+                                    <h4 class="font-bold text-secondary" x-text="item.name"></h4>
+                                    <div class="text-primary font-bold" x-text="formatRupiah(item.price)"></div>
+                                </div>
+                                <div class="flex items-center space-x-3">
+                                    <button @click="updateCartQty(item.id, -1)"
+                                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200">-</button>
+                                    <span class="font-medium" x-text="item.qty"></span>
+                                    <button @click="updateCartQty(item.id, 1)"
+                                        class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200">+</button>
+                                </div>
+                                <button @click="removeFromCart(item.id)" class="ml-4 text-textMuted hover:text-accent">
+                                    🗑️
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="w-full md:w-80">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-border sticky top-24">
+                            <h3 class="font-bold text-lg mb-4 text-secondary">Ringkasan Belanja</h3>
+                            <div class="flex justify-between mb-2 text-sm">
+                                <span class="text-textMuted">Total Harga (<span
+                                        x-text="cart.reduce((a, b) => a + b.qty, 0)"></span> barang)</span>
+                                <span class="font-bold text-text" x-text="formatRupiah(cartTotal)"></span>
+                            </div>
+                            <div class="flex justify-between mb-6 text-sm">
+                                <span class="text-textMuted">Diskon</span>
+                                <span class="font-bold text-accent">Rp 0</span>
+                            </div>
+                            <div class="border-t border-border pt-4 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-lg text-secondary">Total Belanja</span>
+                                    <span class="font-black text-xl text-primary"
+                                        x-text="formatRupiah(cartTotal)"></span>
+                                </div>
+                            </div>
+                            <button @click="currentView = 'checkout'"
+                                class="w-full bg-primary text-secondary font-bold py-3 rounded-lg hover:bg-yellow-400 shadow-md transition transform hover:scale-105">
+                                Checkout
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: CHECKOUT -->
+            <div x-show="currentView === 'checkout'" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8" x-cloak>
+                <div class="flex flex-col md:flex-row gap-8">
+                    <!-- Form -->
+                    <div class="flex-1 space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-border">
+                            <h3 class="font-bold text-lg mb-4 text-secondary">Alamat Pengiriman</h3>
+                            <template x-if="currentUser">
+                                <div class="space-y-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-textMuted mb-1">Nama
+                                            Penerima</label>
+                                        <input type="text" x-model="currentUser.name"
+                                            class="w-full border border-border rounded px-4 py-2 focus:outline-none focus:border-primary">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-textMuted mb-1">Alamat
+                                            Lengkap</label>
+                                        <textarea x-model="currentUser.address" rows="3"
+                                            class="w-full border border-border rounded px-4 py-2 focus:outline-none focus:border-primary"></textarea>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-border">
+                            <h3 class="font-bold text-lg mb-4 text-secondary">Metode Pembayaran</h3>
+                            <div class="space-y-3">
+                                <label
+                                    class="flex items-center space-x-3 p-3 border border-border rounded cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="payment" checked class="text-primary focus:ring-primary">
+                                    <span>Transfer Bank (BCA/Mandiri/BRI)</span>
+                                </label>
+                                <label
+                                    class="flex items-center space-x-3 p-3 border border-border rounded cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="payment" class="text-primary focus:ring-primary">
+                                    <span>E-Wallet (GoPay/OVO/Dana)</span>
+                                </label>
+                                <label
+                                    class="flex items-center space-x-3 p-3 border border-border rounded cursor-pointer hover:bg-gray-50">
+                                    <input type="radio" name="payment" class="text-primary focus:ring-primary">
+                                    <span>COD (Bayar di Tempat)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Summary -->
+                    <div class="w-full md:w-80">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-border sticky top-24">
+                            <h3 class="font-bold text-lg mb-4 text-secondary">Rincian Pembayaran</h3>
+                            <div class="space-y-2 mb-4">
+                                <template x-for="item in getCartDetails()" :key="item.id">
+                                    <div class="flex justify-between text-sm">
+                                        <span class="text-textMuted w-2/3 truncate"
+                                            x-text="item.name + ' x' + item.qty"></span>
+                                        <span class="font-medium" x-text="formatRupiah(item.price * item.qty)"></span>
+                                    </div>
+                                </template>
+                            </div>
+                            <div class="border-t border-border pt-4 mb-4">
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-textMuted">Subtotal</span>
+                                    <span class="font-medium" x-text="formatRupiah(cartTotal)"></span>
+                                </div>
+                                <div class="flex justify-between text-sm mb-2">
+                                    <span class="text-textMuted">Ongkos Kirim</span>
+                                    <span class="font-medium text-green-600">Gratis</span>
+                                </div>
+                            </div>
+                            <div class="border-t border-border pt-4 mb-6">
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-lg text-secondary">Total Bayar</span>
+                                    <span class="font-black text-xl text-primary"
+                                        x-text="formatRupiah(cartTotal)"></span>
+                                </div>
+                            </div>
+                            <button @click="checkout(currentUser.address)"
+                                class="w-full bg-primary text-secondary font-bold py-3 rounded-lg hover:bg-yellow-400 shadow-md transition transform hover:scale-105">
+                                Bayar Sekarang
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: PROFILE -->
+            <template x-if="currentView === 'profile' && currentUser">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <!-- Profile Sidebar -->
+                        <div class="w-full md:w-64">
+                            <div class="bg-white p-6 rounded-lg shadow-sm border border-border text-center">
+                                <img :src="currentUser.avatar"
+                                    class="w-24 h-24 rounded-full mx-auto mb-4 border-4 border-primary">
+                                <h3 class="font-bold text-lg text-secondary" x-text="currentUser.name"></h3>
+                                <p class="text-textMuted text-sm mb-4" x-text="currentUser.email"></p>
+                                <button @click="logout()"
+                                    class="w-full border border-accent text-accent font-bold py-2 rounded hover:bg-red-50">Logout</button>
+                            </div>
+                        </div>
+
+                        <!-- Order History -->
+                        <div class="flex-1">
+                            <h2 class="text-xl font-bold mb-6 text-secondary">Pesanan Saya</h2>
+                            <div class="space-y-4">
+                                <template x-for="order in orders.filter(o => o.userId === currentUser.id)"
+                                    :key="order.id">
+                                    <div class="bg-white p-6 rounded-lg shadow-sm border border-border">
+                                        <div
+                                            class="flex justify-between items-center mb-4 pb-4 border-b border-gray-100">
+                                            <div>
+                                                <span class="font-bold text-secondary mr-2" x-text="order.id"></span>
+                                                <span class="text-sm text-textMuted"
+                                                    x-text="new Date(order.date).toLocaleDateString()"></span>
+                                            </div>
+                                            <span class="px-3 py-1 rounded-full text-xs font-bold" :class="{
+                                             'bg-yellow-100 text-yellow-800': order.status === 'Dipesan',
+                                             'bg-blue-100 text-blue-800': order.status === 'Diproses',
+                                             'bg-purple-100 text-purple-800': order.status === 'Dikirim',
+                                             'bg-green-100 text-green-800': order.status === 'Selesai'
+                                         }" x-text="order.status"></span>
+                                        </div>
+                                        <div class="space-y-2 mb-4">
+                                            <template x-for="item in order.items">
+                                                <div class="flex justify-between text-sm">
+                                                    <span class="text-text"
+                                                        x-text="item.name + ' x ' + item.qty"></span>
+                                                    <span class="font-medium"
+                                                        x-text="formatRupiah(item.price * item.qty)"></span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                        <div class="flex justify-between items-center pt-2 border-t border-gray-100">
+                                            <span class="text-textMuted">Total Pesanan</span>
+                                            <span class="font-bold text-lg text-secondary"
+                                                x-text="formatRupiah(order.total)"></span>
+                                        </div>
+                                    </div>
+                                </template>
+                                <div x-show="!orders.some(o => o.userId === currentUser.id)"
+                                    class="text-center py-8 text-textMuted">
+                                    Belum ada riwayat pesanan.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- VIEW: ADMIN DASHBOARD -->
+            <template x-if="currentView === 'admin'">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <h1 class="text-3xl font-bold text-secondary">Dashboard Admin</h1>
+                        <button @click="logout()" class="text-accent underline">Logout</button>
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white p-6 rounded-lg border border-border">
+                            <div class="text-textMuted text-sm">Total Produk</div>
+                            <div class="text-3xl font-bold text-secondary" x-text="products.length"></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg border border-border">
+                            <div class="text-textMuted text-sm">Total User</div>
+                            <div class="text-3xl font-bold text-secondary" x-text="users.length"></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg border border-border">
+                            <div class="text-textMuted text-sm">Total Pesanan</div>
+                            <div class="text-3xl font-bold text-secondary" x-text="orders.length"></div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg border border-border">
+                            <div class="text-textMuted text-sm">Pendapatan</div>
+                            <div class="text-3xl font-bold text-secondary"
+                                x-text="formatRupiah(orders.reduce((sum, o) => sum + o.total, 0))"></div>
+                        </div>
+                    </div>
+
+                    <!-- Products Management Table -->
+                    <div class="bg-white rounded-lg border border-border overflow-hidden mb-8">
+                        <div class="px-6 py-4 border-b border-border flex justify-between items-center bg-gray-50">
+                            <h3 class="font-bold text-lg text-secondary">Manajemen Produk</h3>
+                            <button @click="modalData = {}; modalType = 'product'; isModalOpen = true"
+                                class="bg-primary text-secondary px-4 py-2 rounded font-bold text-sm hover:bg-yellow-400">+
+                                Tambah Produk</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-100 text-secondary font-bold">
+                                    <tr>
+                                        <th class="px-6 py-3">Nama</th>
+                                        <th class="px-6 py-3">Harga</th>
+                                        <th class="px-6 py-3">Kategori</th>
+                                        <th class="px-6 py-3">Stok</th>
+                                        <th class="px-6 py-3">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border">
+                                    <template x-for="product in products" :key="product.id">
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 font-medium" x-text="product.name"></td>
+                                            <td class="px-6 py-4" x-text="formatRupiah(product.price)"></td>
+                                            <td class="px-6 py-4 text-textMuted" x-text="product.category">
+                                            </td>
+                                            <td class="px-6 py-4 text-textMuted" x-text="product.stock">
+                                            </td>
+                                            <td class="px-6 py-4 space-x-2">
+                                                <button
+                                                    @click="modalData = {...product}; modalType = 'product'; isModalOpen = true"
+                                                    class="text-blue-600 hover:underline">Edit</button>
+                                                <button @click="deleteProduct(product.id)"
+                                                    class="text-accent hover:underline">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- VIEW: SELLER DASHBOARD -->
+            <template x-if="currentView === 'seller' && currentUser">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                    <div class="flex justify-between items-center mb-8">
+                        <div>
+                            <h1 class="text-3xl font-bold text-secondary">Dashboard Penjual</h1>
+                            <p class="text-textMuted" x-text="currentUser.shopName"></p>
+                        </div>
+                        <button @click="logout()" class="text-accent underline">Logout</button>
+                    </div>
+
+                    <!-- Seller Products -->
+                    <div class="bg-white rounded-lg border border-border overflow-hidden mb-8">
+                        <div class="px-6 py-4 border-b border-border flex justify-between items-center bg-gray-50">
+                            <h3 class="font-bold text-lg text-secondary">Produk Saya</h3>
+                            <button
+                                @click="modalData = { sellerId: currentUser.id }; modalType = 'product'; isModalOpen = true"
+                                class="bg-primary text-secondary px-4 py-2 rounded font-bold text-sm hover:bg-yellow-400">+
+                                Tambah Produk</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-100 text-secondary font-bold">
+                                    <tr>
+                                        <th class="px-6 py-3">Nama</th>
+                                        <th class="px-6 py-3">Harga</th>
+                                        <th class="px-6 py-3">Stok</th>
+                                        <th class="px-6 py-3">Terjual</th>
+                                        <th class="px-6 py-3">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border">
+                                    <template x-for="product in products.filter(p => p.sellerId === currentUser.id)"
+                                        :key="product.id">
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 font-medium" x-text="product.name"></td>
+                                            <td class="px-6 py-4" x-text="formatRupiah(product.price)"></td>
+                                            <td class="px-6 py-4 text-textMuted" x-text="product.stock">
+                                            </td>
+                                            <td class="px-6 py-4 text-textMuted" x-text="product.sold"></td>
+                                            <td class="px-6 py-4 space-x-2">
+                                                <button
+                                                    @click="modalData = {...product}; modalType = 'product'; isModalOpen = true"
+                                                    class="text-blue-600 hover:underline">Edit</button>
+                                                <button @click="deleteProduct(product.id)"
+                                                    class="text-accent hover:underline">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- VIEW: LOGIN -->
+            <div x-show="currentView === 'login'"
+                class="min-h-[60vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8" x-cloak>
+                <div class="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg border border-border">
+                    <div class="text-center">
+                        <h2 class="mt-6 text-3xl font-black text-secondary">Masuk Akun</h2>
+                        <p class="mt-2 text-sm text-textMuted">Atau <a href="#"
+                                class="font-medium text-primary hover:text-yellow-500">daftar akun baru</a></p>
+                    </div>
+                    <form class="mt-8 space-y-6" @submit.prevent="login()">
+                        <div class="rounded-md shadow-sm -space-y-px">
+                            <div>
+                                <label for="email-address" class="sr-only">Email address</label>
+                                <input id="email-address" name="email" type="email" autocomplete="email" required
+                                    x-model="loginEmail"
+                                    class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
+                                    placeholder="Email address">
+                            </div>
+                            <div>
+                                <label for="password" class="sr-only">Password</label>
+                                <input id="password" name="password" type="password" autocomplete="current-password"
+                                    required x-model="loginPassword"
+                                    class="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
+                                    placeholder="Password">
+                            </div>
+                        </div>
+
+                        <div>
+                            <button type="submit"
+                                class="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-secondary bg-primary hover:bg-yellow-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary">
+                                Masuk
+                            </button>
+                        </div>
+                    </form>
+                    <div class="mt-4 text-center">
+                        <p class="text-xs text-secondary font-bold mb-2">AKUN DEMO:</p>
+                        <div class="flex flex-col space-y-1 text-xs text-textMuted">
+                            <span>Admin: admin@kriyanusa.com / 123</span>
+                            <span>Seller: seller@kriyanusa.com / 123</span>
+                            <span>Buyer: buyer@gmail.com / 123</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-secondary text-white pt-16 pb-8 border-t border-gray-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                    <div>
+                        <span class="text-3xl font-black text-white mb-4 block">KRIYA<span
+                                class="text-primary">NUSA</span></span>
+                        <p class="text-gray-400 text-sm leading-relaxed">Platform marketplace kerajinan tangan terbesar
+                            di Indonesia. Bangga buatan lokal.</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4 text-primary">Layanan Pelanggan</h4>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="#" class="hover:text-white">Pusat Bantuan</a></li>
+                            <li><a href="#" class="hover:text-white">Cara Pembelian</a></li>
+                            <li><a href="#" class="hover:text-white">Pengiriman</a></li>
+                            <li><a href="#" class="hover:text-white">Kebijakan Pengembalian</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4 text-primary">Jelajahi</h4>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li><a href="#" class="hover:text-white">Tentang Kami</a></li>
+                            <li><a href="#" class="hover:text-white">Karir</a></li>
+                            <li><a href="#" class="hover:text-white">Blog</a></li>
+                            <li><a href="#" class="hover:text-white">Mitra Penjual</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-lg mb-4 text-primary">Hubungi Kami</h4>
+                        <ul class="space-y-2 text-sm text-gray-400">
+                            <li>Email: support@kriyanusa.com</li>
+                            <li>WA: +62 812 3456 7890</li>
+                            <li>Jam Operasional: 09.00 - 17.00</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
+                    &copy; 2024 KriyaNusa. All rights reserved.
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- MODALS -->
+    <div x-show="isModalOpen"
+        class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" x-cloak>
+        <div class="bg-white rounded-lg shadow-2xl w-full max-w-lg p-6 relative overflow-y-auto max-h-[90vh]"
+            @click.away="isModalOpen = false" x-transition:enter="transition ease-out duration-300"
+            x-transition:enter-start="opacity-0 scale-90" x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-90">
+            <button @click="isModalOpen = false"
+                class="absolute top-4 right-4 text-textMuted hover:text-secondary text-2xl">×</button>
+
+            <!-- Product Modal (Admin/Seller) -->
+            <template x-if="modalType === 'product'">
+                <div>
+                    <h3 class="font-bold text-xl mb-6 text-secondary"
+                        x-text="modalData.id ? 'Edit Produk' : 'Tambah Produk'"></h3>
+                    <form @submit.prevent="upsertProduct(modalData); isModalOpen = false" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Nama Produk</label>
+                            <input type="text" x-model="modalData.name" required
+                                class="w-full border border-border rounded px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Kategori</label>
+                            <select x-model="modalData.category" class="w-full border border-border rounded px-3 py-2">
+                                <template x-for="cat in categories" :key="cat">
+                                    <option :value="cat" x-text="cat"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <div class="flex space-x-4">
+                            <div class="flex-1">
+                                <label class="block text-sm font-bold mb-1">Harga</label>
+                                <input type="number" x-model.number="modalData.price" required
+                                    class="w-full border border-border rounded px-3 py-2">
+                            </div>
+                            <div class="flex-1">
+                                <label class="block text-sm font-bold mb-1">Stok</label>
+                                <input type="number" x-model.number="modalData.stock" required
+                                    class="w-full border border-border rounded px-3 py-2">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Gambar Produk</label>
+
+                            <!-- Image Preview -->
+                            <template x-if="modalData.image">
+                                <div class="mb-2 relative w-32 h-32">
+                                    <img :src="modalData.image"
+                                        class="w-full h-full object-cover rounded border border-border">
+                                    <button type="button" @click="modalData.image = ''"
+                                        class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs hover:bg-red-600">×</button>
+                                </div>
+                            </template>
+
+                            <!-- File Input -->
+                            <div class="flex items-center space-x-2">
+                                <input type="file" accept="image/*" @change="handleImageUpload($event)" class="block w-full text-sm text-textMuted
+                                    file:mr-4 file:py-2 file:px-4
+                                    file:rounded-full file:border-0
+                                    file:text-sm file:font-semibold
+                                    file:bg-primary file:text-secondary
+                                    hover:file:bg-yellow-400
+                                " />
+                                <span class="text-xs text-textMuted">Atau</span>
+                                <input type="text" x-model="modalData.image" placeholder="URL Gambar (Opsional)"
+                                    class="flex-1 border border-border rounded px-3 py-2 text-sm">
+                            </div>
+                            <p class="text-xs text-textMuted mt-1">*Maksimal 500KB agar LocalStorage tidak penuh.</p>
+                        </div>
+                        <input type="hidden" x-model="modalData.sellerId" value="u2">
+                        <!-- Default to Seller 1 if new -->
+
+                        <div class="flex justify-end pt-4">
+                            <button type="submit"
+                                class="bg-primary text-secondary font-bold px-6 py-2 rounded hover:bg-yellow-400">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- ALPINE LOGIC -->
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('marketplace', () => ({
+                // STATE
+                currentView: 'home',
+                currentUser: null,
+                searchQuery: '',
+                activeCategory: 'Semua',
+                activeFilterPrice: 10000000,
+                activeProduct: null,
+                products: [],
+                users: [],
+                orders: [],
+                categories: [],
+                cart: [],
+                wishlist: [],
+                loginEmail: '',
+                loginPassword: '',
+
+                // UI STATE
+                isModalOpen: false,
+                modalType: '', // 'product', 'user', 'category', 'login', 'register'
+                modalData: {},
+                showMobileMenu: false,
+                toast: { show: false, message: '', type: 'success' },
+
+                // INIT & SEEDING
+                loadData() {
+                    this.products = JSON.parse(localStorage.getItem('kriya_products')) || this.seedProducts();
+                    this.users = JSON.parse(localStorage.getItem('kriya_users')) || this.seedUsers();
+                    this.orders = JSON.parse(localStorage.getItem('kriya_orders')) || [];
+                    this.categories = JSON.parse(localStorage.getItem('kriya_categories')) || this.seedCategories();
+
+                    const session = localStorage.getItem('kriya_session');
+                    if (session) {
+                        this.currentUser = JSON.parse(session);
+                        this.refreshUserData();
+                    }
+                },
+
+                seedProducts() {
+                    const data = [
+                        { id: 'p1', name: 'Tas Rotan Bulat Bali', price: 150000, category: 'Anyaman', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=800', description: 'Tas rotan handmade khas Bali.', stock: 20, sellerId: 'u2', rating: 4.8, sold: 120, reviews: [] },
+                        { id: 'p2', name: 'Kain Batik Tulis Solo', price: 850000, category: 'Tekstil', image: 'https://images.unsplash.com/photo-1628143209292-6f3b06de5c57?auto=format&fit=crop&q=80&w=800', description: 'Batik tulis asli dengan pewarna alami.', stock: 5, sellerId: 'u2', rating: 5.0, sold: 15, reviews: [] },
+                        { id: 'p3', name: 'Set Alat Makan Kayu Jati', price: 45000, category: 'Kayu', image: 'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&q=80&w=800', description: 'Sendok dan garpu kayu jati food grade.', stock: 100, sellerId: 'u2', rating: 4.5, sold: 300, reviews: [] },
+                        { id: 'p4', name: 'Vas Bunga Gerabah', price: 75000, category: 'Keramik', image: 'https://images.unsplash.com/photo-1612196808214-b7e239e5f6b7?auto=format&fit=crop&q=80&w=800', description: 'Vas bunga minimalis dari tanah liat.', stock: 25, sellerId: 'u2', rating: 4.2, sold: 45, reviews: [] }
+                    ];
+                    localStorage.setItem('kriya_products', JSON.stringify(data));
+                    return data;
+                },
+
+                seedUsers() {
+                    const data = [
+                        { id: 'u1', name: 'Admin Kriya', email: 'admin@kriyanusa.com', password: '123', role: 'admin', avatar: 'https://ui-avatars.com/api/?name=Admin', cart: [], wishlist: [] },
+                        { id: 'u2', name: 'Pengrajin Bali', email: 'seller@kriyanusa.com', password: '123', role: 'seller', shopName: 'Bali Crafts', avatar: 'https://ui-avatars.com/api/?name=Seller', cart: [], wishlist: [] },
+                        { id: 'u3', name: 'Budi Pembeli', email: 'buyer@gmail.com', password: '123', role: 'buyer', address: 'Jl. Sudirman No.1, Jakarta', avatar: 'https://ui-avatars.com/api/?name=Budi', cart: [], wishlist: [] }
+                    ];
+                    localStorage.setItem('kriya_users', JSON.stringify(data));
+                    return data;
+                },
+
+                seedCategories() {
+                    const data = ['Semua', 'Anyaman', 'Tekstil', 'Kayu', 'Keramik', 'Logam', 'Kulit'];
+                    localStorage.setItem('kriya_categories', JSON.stringify(data));
+                    return data;
+                },
+
+                saveData(key, data) {
+                    localStorage.setItem(key, JSON.stringify(data));
+                },
+
+                refreshUserData() {
+                    // Update currentUser with latest data from users array
+                    const freshUser = this.users.find(u => u.id === this.currentUser.id);
+                    if (freshUser) {
+                        this.currentUser = freshUser;
+                        this.cart = freshUser.cart || [];
+                        this.wishlist = freshUser.wishlist || [];
+                    }
+                },
+
+                // AUTH
+                login() {
+                    const email = this.loginEmail;
+                    const password = this.loginPassword;
+                    const user = this.users.find(u => u.email === email && u.password === password);
+                    if (user) {
+                        this.currentUser = user;
+                        this.refreshUserData();
+                        this.showToast(`Selamat datang, ${user.name}!`);
+                        if (user.role === 'admin') this.currentView = 'admin';
+                        else if (user.role === 'seller') this.currentView = 'seller';
+                        else this.currentView = 'home';
+                        return true;
+                    }
+                    this.showToast('Email atau password salah!', 'error');
+                    return false;
+                },
+
+                logout() {
+                    this.currentUser = null;
+                    this.cart = [];
+                    this.wishlist = [];
+                    localStorage.removeItem('kriya_session');
+                    this.showToast('Berhasil logout');
+                    this.currentView = 'home';
+                },
+
+                // CART & WISHLIST
+                addToCart(product) {
+                    if (!this.currentUser || this.currentUser.role !== 'buyer') return this.showToast('Silakan login sebagai pembeli', 'error');
+
+                    const existing = this.cart.find(c => c.productId === product.id);
+                    if (existing) {
+                        existing.qty++;
+                    } else {
+                        this.cart.push({ productId: product.id, qty: 1 });
+                    }
+                    this.updateUserCart();
+                    this.showToast('Produk masuk keranjang');
+                },
+
+                updateCartQty(productId, delta) {
+                    const item = this.cart.find(c => c.productId === productId);
+                    if (item) {
+                        item.qty += delta;
+                        if (item.qty <= 0) this.removeFromCart(productId);
+                        this.updateUserCart();
+                    }
+                },
+
+                removeFromCart(productId) {
+                    this.cart = this.cart.filter(c => c.productId !== productId);
+                    this.updateUserCart();
+                },
+
+                updateUserCart() {
+                    const userIdx = this.users.findIndex(u => u.id === this.currentUser.id);
+                    if (userIdx !== -1) {
+                        this.users[userIdx].cart = this.cart;
+                        this.saveData('kriya_users', this.users); // Trigger persistence
+                    }
+                },
+
+                getCartDetails() {
+                    return this.cart.map(item => {
+                        const product = this.products.find(p => p.id === item.productId);
+                        return product ? { ...product, qty: item.qty } : null;
+                    }).filter(Boolean);
+                },
+
+                get cartTotal() {
+                    return this.getCartDetails().reduce((sum, item) => sum + (item.price * item.qty), 0);
+                },
+
+                // CRUD PRODUCTS
+                upsertProduct(productData) {
+                    if (productData.id) {
+                        const idx = this.products.findIndex(p => p.id === productData.id);
+                        if (idx !== -1) this.products[idx] = productData;
+                        this.showToast('Produk diperbarui');
+                    } else {
+                        productData.id = 'p' + Date.now();
+                        productData.rating = 0;
+                        productData.sold = 0;
+                        productData.reviews = [];
+                        this.products.push(productData);
+                        this.showToast('Produk ditambahkan');
+                    }
+                },
+
+                deleteProduct(id) {
+                    if (!confirm('Hapus produk ini?')) return;
+                    this.products = this.products.filter(p => p.id !== id);
+                    this.showToast('Produk dihapus');
+                },
+
+                // ORDER
+                checkout(shippingData) {
+                    const order = {
+                        id: 'ORD-' + Date.now(),
+                        userId: this.currentUser.id,
+                        date: new Date().toISOString(),
+                        items: this.getCartDetails(),
+                        total: this.cartTotal,
+                        status: 'Dipesan', // Dipesan, Diproses, Dikirim, Selesai
+                        shipping: shippingData,
+                        payment: 'Transfer Bank'
+                    };
+                    this.orders.unshift(order);
+
+                    // Clear cart
+                    this.cart = [];
+                    this.updateUserCart();
+
+                    this.showToast('Pesanan berhasil dibuat!');
+                    this.currentView = 'profile';
+                },
+
+                // IMAGE UPLOAD
+                handleImageUpload(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    if (file.size > 500000) {
+                        alert('Ukuran file terlalu besar! Maksimal 500KB.');
+                        event.target.value = ''; // Reset input
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        this.modalData.image = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                // UTILS
+                formatRupiah(num) {
+                    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+                },
+
+                showToast(msg, type = 'success') {
+                    this.toast = { show: true, message: msg, type };
+                    setTimeout(() => this.toast.show = false, 3000);
+                },
+
+                init() {
+                    this.loadData();
+                    // Watchers for persistence
+                    this.$watch('products', () => this.saveData('kriya_products', this.products));
+                    this.$watch('users', () => this.saveData('kriya_users', this.users));
+                    this.$watch('orders', () => this.saveData('kriya_orders', this.orders));
+                    this.$watch('categories', () => this.saveData('kriya_categories', this.categories));
+                    this.$watch('currentUser', () => {
+                        if (this.currentUser) localStorage.setItem('kriya_session', JSON.stringify(this.currentUser));
+                        else localStorage.removeItem('kriya_session');
+                    });
+                }
+            }))
+        })
+    </script>
+</body>
+
+</html>
